@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en" class="bg-slate-950">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sign In | SupportOps Analytics Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="min-h-screen bg-slate-950 text-white">
+    <main class="grid min-h-screen lg:grid-cols-[1.15fr_0.85fr]">
+        <section class="relative hidden overflow-hidden border-r border-slate-800 bg-slate-950 p-10 lg:flex lg:flex-col lg:justify-between">
+            <div class="absolute inset-0 opacity-70 login-grid"></div>
+            <div class="relative">
+                <div class="flex items-center gap-3">
+                    <span class="supportops-logo h-12 w-12"></span>
+                    <div>
+                        <p class="font-black">SupportOps Analytics Dashboard</p>
+                        <p class="text-sm font-semibold text-slate-500">Enterprise Support Intelligence</p>
+                    </div>
+                </div>
+                <h1 class="mt-20 max-w-3xl text-5xl font-black leading-tight tracking-tight">Command-level visibility into SLA risk, escalations, workload, and customer sentiment.</h1>
+                <p class="mt-6 max-w-2xl text-lg leading-8 text-slate-400">A professional Flask and SQL analytics portfolio system for customer experience operations, built around real operational metrics instead of decorative charts.</p>
+            </div>
+            <div class="relative grid grid-cols-3 gap-4">
+                <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-5"><p class="text-3xl font-black text-cyan-300">1.4K+</p><p class="mt-1 text-sm text-slate-400">Tickets modeled</p></div>
+                <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-5"><p class="text-3xl font-black text-amber-300">SLA</p><p class="mt-1 text-sm text-slate-400">Breach analytics</p></div>
+                <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-5"><p class="text-3xl font-black text-emerald-300">NPS</p><p class="mt-1 text-sm text-slate-400">Feedback signals</p></div>
+            </div>
+        </section>
+        <section class="flex items-center justify-center px-5 py-10">
+            <form method="post" class="w-full max-w-md rounded-3xl border border-slate-800 bg-slate-900/80 p-8 shadow-2xl shadow-black/40">
+                <div class="mb-8">
+                    <div class="mb-5 flex items-center gap-3 lg:hidden">
+                        <span class="supportops-logo h-11 w-11"></span>
+                        <div>
+                            <p class="font-black">SupportOps Analytics Dashboard</p>
+                            <p class="text-xs font-semibold text-slate-500">Enterprise Support Intelligence</p>
+                        </div>
+                    </div>
+                    <p class="text-sm font-bold uppercase tracking-[0.2em] text-cyan-300">Secure Analytics Console</p>
+                    <h2 class="mt-3 text-3xl font-black tracking-tight">Sign in</h2>
+                    <p class="mt-2 text-sm text-slate-400">Demo credentials: <span class="font-bold text-slate-200">admin</span> / <span class="font-bold text-slate-200">verint123</span></p>
+                </div>
+                {% if error %}
+                <div class="mb-5 rounded-xl border border-rose-400/30 bg-rose-400/10 px-4 py-3 text-sm font-semibold text-rose-200">{{ error }}</div>
+                {% endif %}
+                <label class="block text-sm font-bold text-slate-300" for="username">Username</label>
+                <input id="username" name="username" autocomplete="username" class="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none ring-cyan-300/30 focus:border-cyan-300 focus:ring-4" value="admin">
+                <label class="mt-5 block text-sm font-bold text-slate-300" for="password">Password</label>
+                <input id="password" name="password" type="password" autocomplete="current-password" class="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none ring-cyan-300/30 focus:border-cyan-300 focus:ring-4" value="verint123">
+                <button class="mt-7 w-full rounded-xl bg-cyan-300 px-4 py-3 text-sm font-black text-slate-950 shadow-lg shadow-cyan-500/20 hover:bg-cyan-200">Open Dashboard</button>
+            </form>
+        </section>
+    </main>
+</body>
+</html>

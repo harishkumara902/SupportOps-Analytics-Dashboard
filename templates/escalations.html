@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="grid gap-6 2xl:grid-cols-[0.95fr_1.05fr]">
+    <article class="rounded-2xl border border-slate-800 bg-slate-900/75 p-5">
+        <div class="mb-5"><h2 class="text-lg font-black text-white">Escalation Volume by Department</h2><p class="text-sm text-slate-500">Supervisor workload and priority pressure</p></div>
+        <canvas id="escalationChart" height="135"></canvas>
+    </article>
+    <article class="rounded-2xl border border-slate-800 bg-slate-900/75 p-5">
+        <div class="mb-5"><h2 class="text-lg font-black text-white">Escalation Risk Matrix</h2><p class="text-sm text-slate-500">Department and priority combinations ranked by escalation count</p></div>
+        <div class="max-h-[460px] overflow-auto">
+            <table class="min-w-full text-left text-sm">
+                <thead class="sticky top-0 bg-slate-900 text-xs uppercase tracking-wide text-slate-500"><tr><th class="py-3">Department</th><th>Priority</th><th>Escalations</th><th>Avg Hours</th><th>Resolved %</th></tr></thead>
+                <tbody class="divide-y divide-slate-800">
+                {% for item in escalations %}
+                    <tr class="text-slate-300"><td class="py-3 font-bold text-white">{{ item.department }}</td><td>{{ item.priority }}</td><td class="font-black text-amber-300">{{ item.escalation_count }}</td><td>{{ item.avg_time_to_escalate }}</td><td>{{ item.resolved_after_escalation_pct }}%</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </article>
+</section>
+
+<section class="mt-6 rounded-2xl border border-slate-800 bg-slate-900/75 p-5">
+    <div class="mb-5"><h2 class="text-lg font-black text-white">Recent Escalation Workflow</h2><p class="text-sm text-slate-500">Latest routed cases with owner, reason, priority, and elapsed escalation hours</p></div>
+    <div class="overflow-x-auto">
+        <table class="min-w-full text-left text-sm">
+            <thead class="text-xs uppercase tracking-wide text-slate-500"><tr><th class="py-3">Ticket</th><th>Customer</th><th>Priority</th><th>Department</th><th>Product</th><th>Owner</th><th>Reason</th><th>Hours</th></tr></thead>
+            <tbody class="divide-y divide-slate-800">
+            {% for item in recent %}
+                <tr class="text-slate-300"><td class="py-3 font-black text-white">#{{ item.ticket_id }}</td><td>{{ item.customer_name }}</td><td class="font-bold text-rose-300">{{ item.priority }}</td><td>{{ item.department }}</td><td>{{ item.product }}</td><td>{{ item.escalated_to }}</td><td>{{ item.reason }}</td><td>{{ item.time_to_escalate_hours }}</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

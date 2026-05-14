@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="grid gap-6 xl:grid-cols-[0.7fr_1.3fr]">
+    <article class="rounded-2xl border border-slate-800 bg-slate-900/75 p-5">
+        <h2 class="text-lg font-black text-white">Agent Performance Model</h2>
+        <p class="mt-2 text-sm leading-6 text-slate-400">Scorecards combine volume, resolved tickets, SLA discipline, average resolution hours, CSAT, and NPS. This mirrors how support operations teams review productivity and customer experience quality together.</p>
+        <div class="mt-6 grid gap-3">
+            <div class="rounded-xl bg-slate-950/70 p-4"><p class="text-xs font-bold uppercase text-slate-500">Primary KPI</p><p class="mt-1 text-xl font-black text-cyan-300">Resolved Tickets</p></div>
+            <div class="rounded-xl bg-slate-950/70 p-4"><p class="text-xs font-bold uppercase text-slate-500">Quality KPI</p><p class="mt-1 text-xl font-black text-emerald-300">CSAT / NPS</p></div>
+            <div class="rounded-xl bg-slate-950/70 p-4"><p class="text-xs font-bold uppercase text-slate-500">Risk KPI</p><p class="mt-1 text-xl font-black text-rose-300">SLA Breach %</p></div>
+        </div>
+    </article>
+    <article class="rounded-2xl border border-slate-800 bg-slate-900/75 p-5">
+        <div class="mb-5"><h2 class="text-lg font-black text-white">Agent Performance Leaderboard</h2><p class="text-sm text-slate-500">Productivity, speed, SLA risk, and feedback quality</p></div>
+        <div class="overflow-x-auto">
+            <table class="min-w-full text-left text-sm">
+                <thead class="text-xs uppercase tracking-wide text-slate-500">
+                    <tr><th class="py-3">Agent</th><th>Department</th><th>Region</th><th>Assigned</th><th>Resolved</th><th>Avg Resolution</th><th>SLA Breach</th><th>CSAT</th><th>NPS</th></tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800">
+                {% for agent in agents %}
+                    <tr class="text-slate-300">
+                        <td class="py-3 font-black text-white">{{ agent.agent_name }}</td><td>{{ agent.department }}</td><td>{{ agent.region }}</td>
+                        <td>{{ agent.assigned_tickets }}</td><td class="font-bold text-cyan-300">{{ agent.resolved_tickets }}</td>
+                        <td>{{ agent.avg_resolution_hours }}h</td><td class="font-bold text-rose-300">{{ agent.sla_breach_pct }}%</td>
+                        <td class="font-bold text-emerald-300">{{ agent.avg_csat }}</td><td>{{ agent.avg_nps }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </article>
+</section>
+{% endblock %}

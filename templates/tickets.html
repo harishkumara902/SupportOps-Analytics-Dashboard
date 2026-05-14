@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="rounded-2xl border border-slate-800 bg-slate-900/75 p-5">
+    <div class="mb-5 flex flex-wrap items-center justify-between gap-4">
+        <div>
+            <h2 class="text-lg font-black text-white">Ticket Operations Workbench</h2>
+            <p class="text-sm text-slate-500">{{ total }} matching tickets with searchable customer, product, priority, channel, and SLA detail</p>
+        </div>
+        <a class="rounded-xl border border-cyan-300/40 bg-cyan-300/10 px-4 py-2 text-sm font-black text-cyan-200 hover:bg-cyan-300/20" href="{{ url_for('export_tickets', **request.args) }}">Export CSV</a>
+    </div>
+    <form class="grid gap-3 lg:grid-cols-[1.4fr_repeat(4,0.75fr)_auto]" method="get">
+        <input name="q" value="{{ filters.q }}" placeholder="Search ticket, customer, product, issue" class="rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-sm text-white outline-none focus:border-cyan-300">
+        {% for name in ['status', 'priority', 'department', 'channel'] %}
+        <select name="{{ name }}" class="rounded-xl border border-slate-700 bg-slate-950 px-3 py-3 text-sm text-white outline-none focus:border-cyan-300">
+            <option value="">{{ name|title }}</option>
+            {% for option in options[name] %}
+            <option value="{{ option }}" {{ 'selected' if filters[name] == option else '' }}>{{ option }}</option>
+            {% endfor %}
+        </select>
+        {% endfor %}
+        <button type="submit" class="rounded-xl bg-cyan-300 px-5 py-3 text-sm font-black text-slate-950 hover:bg-cyan-200">Apply</button>
+    </form>
+    <div class="mt-5 overflow-x-auto">
+        <table class="min-w-full text-left text-sm">
+            <thead class="text-xs uppercase tracking-wide text-slate-500">
+                <tr><th class="py-3">Ticket</th><th>Created</th><th>Customer</th><th>Agent</th><th>Status</th><th>Priority</th><th>Department</th><th>Product</th><th>SLA</th><th>Esc</th></tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800">
+            {% for ticket in tickets %}
+                <tr class="text-slate-300">
+                    <td class="py-3 font-black text-white">#{{ ticket.ticket_id }}</td><td>{{ ticket.created_at[:10] }}</td><td>{{ ticket.customer_name }}</td><td>{{ ticket.agent_name }}</td>
+                    <td><span class="rounded-full bg-slate-800 px-2.5 py-1 text-xs font-bold text-slate-200">{{ ticket.status }}</span></td>
+                    <td class="font-bold {{ 'text-rose-300' if ticket.priority in ['Critical','High'] else 'text-slate-300' }}">{{ ticket.priority }}</td>
+                    <td>{{ ticket.department }}</td><td>{{ ticket.product }}</td>
+                    <td><span class="rounded-full px-2.5 py-1 text-xs font-black {{ 'bg-rose-400/15 text-rose-200' if ticket.sla_breached else 'bg-emerald-400/15 text-emerald-200' }}">{{ 'Breached' if ticket.sla_breached else 'Met' }}</span></td>
+                    <td>{{ ticket.escalation_level }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="mt-5 flex flex-wrap items-center justify-end gap-3 text-sm text-slate-400">
+        <a class="rounded-xl border border-slate-700 px-4 py-2 font-bold {{ 'pointer-events-none opacity-40' if page <= 1 else 'hover:bg-slate-800' }}" href="{{ url_for('tickets', page=page-1, **filters) }}">Previous</a>
+        <span>Page {{ page }} of {{ pages }}</span>
+        <a class="rounded-xl border border-slate-700 px-4 py-2 font-bold {{ 'pointer-events-none opacity-40' if page >= pages else 'hover:bg-slate-800' }}" href="{{ url_for('tickets', page=page+1, **filters) }}">Next</a>
+    </div>
+</section>
+{% endblock %}

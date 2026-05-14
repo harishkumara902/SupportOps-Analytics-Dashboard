@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="grid gap-4 md:grid-cols-2 2xl:grid-cols-4">
+    {% set cards = [
+        ('Total Tickets', kpis.total_tickets, 'All support demand', 'text-cyan-300'),
+        ('Open Workload', kpis.open_tickets, 'Open, pending, in progress', 'text-blue-300'),
+        ('Closed Tickets', kpis.closed_tickets, 'Resolved and closed cases', 'text-emerald-300'),
+        ('SLA Breach Rate', kpis.sla_breach_pct ~ '%', 'Enterprise risk indicator', 'text-rose-300'),
+        ('Escalation Rate', kpis.escalation_rate ~ '%', 'Supervisor routed cases', 'text-amber-300'),
+        ('Avg Resolution', kpis.avg_resolution_hours ~ 'h', 'Resolved ticket cycle time', 'text-violet-300'),
+        ('Avg CSAT', kpis.avg_csat, 'Customer satisfaction score', 'text-emerald-300'),
+        ('Avg NPS', kpis.avg_nps, 'Promoter health signal', 'text-cyan-300')
+    ] %}
+    {% for label, value, caption, color in cards %}
+    <article class="rounded-2xl border border-slate-800 bg-slate-900/75 p-5 shadow-xl shadow-black/10">
+        <div class="flex items-start justify-between gap-4">
+            <div>
+                <p class="text-xs font-bold uppercase tracking-wide text-slate-500">{{ label }}</p>
+                <p class="mt-3 text-3xl font-black tracking-tight {{ color }}">{{ value }}</p>
+            </div>
+            <span class="h-10 w-10 rounded-xl bg-slate-800"></span>
+        </div>
+        <p class="mt-3 text-sm font-medium text-slate-400">{{ caption }}</p>
+    </article>
+    {% endfor %}
+</section>
+
+<section class="mt-6 grid gap-6 xl:grid-cols-[1fr_0.8fr]">
+    <article class="rounded-2xl border border-cyan-400/20 bg-cyan-400/10 p-5">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+                <p class="text-xs font-black uppercase tracking-[0.2em] text-cyan-200">Executive Report Generator</p>
+                <h2 class="mt-2 text-2xl font-black text-white">One-click weekly operations report</h2>
+                <p class="mt-2 max-w-3xl text-sm leading-6 text-slate-300">Generates a PDF with KPI summary, SLA performance, escalation stats, and matplotlib charts using ReportLab.</p>
+            </div>
+            <a href="{{ url_for('executive_report') }}" class="rounded-xl bg-cyan-300 px-5 py-3 text-sm font-black text-slate-950 shadow-lg shadow-cyan-500/20 hover:bg-cyan-200">Generate PDF Report</a>
+        </div>
+    </article>
+    <article class="rounded-2xl border border-emerald-400/20 bg-slate-900/75 p-5">
+        <div class="flex items-start justify-between gap-4">
+            <div>
+                <p class="text-xs font-black uppercase tracking-[0.2em] text-emerald-300">Real-Time Dashboard</p>
+                <h2 class="mt-2 text-xl font-black text-white">Auto-refresh operations pulse</h2>
+                <p class="mt-2 text-sm text-slate-400">Refreshes live KPIs and top predicted SLA risks every 30 seconds.</p>
+            </div>
+            <span id="refreshTimer" class="rounded-full bg-emerald-400/10 px-3 py-1 text-xs font-black text-emerald-300">Live</span>
+        </div>
+    </article>
+</section>
+
+<section class="mt-6 grid gap-6 xl:grid-cols-[1.35fr_0.65fr]">
+    <article class="rounded-2xl border border-slate-800 bg-slate-900/75 p-5">
+        <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+            <div><h2 class="text-lg font-black text-white">Ticket Operations Trend</h2><p class="text-sm text-slate-500">Created volume, resolved throughput, SLA breaches, and escalations by month</p></div>
+            <span class="rounded-full bg-cyan-400/10 px-3 py-1 text-xs font-bold text-cyan-300">Time Series</span>
+        </div>
+        <canvas id="trendChart" height="105"></canvas>
+    </article>
+    <article class="rounded-2xl border border-slate-800 bg-slate-900/75 p-5">
+        <div class="mb-5"><h2 class="text-lg font-black text-white">Inbound Channel Mix</h2><p class="text-sm text-slate-500">Demand distribution by source</p></div>
+        <canvas id="channelChart" height="190"></canvas>
+    </article>
+</section>
+
+<section class="mt-6 grid gap-6 xl:grid-cols-2">
+    <article class="rounded-2xl border border-slate-800 bg-slate-900/75 p-5">
+        <div class="mb-5"><h2 class="text-lg font-black text-white">Department Workload and SLA Pressure</h2><p class="text-sm text-slate-500">Volume compared with breach count</p></div>
+        <canvas id="departmentChart" height="130"></canvas>
+    </article>
+    <article class="rounded-2xl border border-slate-800 bg-slate-900/75 p-5">
+        <div class="mb-5 flex items-center justify-between"><div><h2 class="text-lg font-black text-white">Top Agent Scorecard</h2><p class="text-sm text-slate-500">Resolution output and customer sentiment</p></div><a class="text-sm font-bold text-cyan-300" href="{{ url_for('agents') }}">View all</a></div>
+        <div class="overflow-x-auto">
+            <table class="min-w-full text-left text-sm">
+                <thead class="text-xs uppercase tracking-wide text-slate-500"><tr><th class="py-3">Agent</th><th>Department</th><th>Resolved</th><th>CSAT</th><th>SLA</th></tr></thead>
+                <tbody class="divide-y divide-slate-800">
+                {% for agent in top_agents %}
+                    <tr class="text-slate-300"><td class="py-3 font-bold text-white">{{ agent.agent_name }}</td><td>{{ agent.department }}</td><td>{{ agent.resolved_tickets }}</td><td>{{ agent.avg_csat }}</td><td>{{ agent.sla_breach_pct }}%</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </article>
+</section>
+
+<section class="mt-6 grid gap-6 xl:grid-cols-[0.85fr_1.15fr]">
+    <article class="rounded-2xl border border-slate-800 bg-slate-900/75 p-5">
+        <div class="mb-5"><h2 class="text-lg font-black text-white">SLA Breach Prediction</h2><p class="text-sm text-slate-500">Historical weighted risk model for open tickets</p></div>
+        <div class="space-y-3">
+            {% for item in predictions %}
+            <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
+                <div class="flex items-start justify-between gap-4">
+                    <div>
+                        <p class="font-black text-white">#{{ item.ticket_id }} · {{ item.customer_name }}</p>
+                        <p class="mt-1 text-xs text-slate-500">{{ item.reason }}</p>
+                    </div>
+                    <span class="rounded-full px-3 py-1 text-xs font-black {{ 'bg-rose-400/15 text-rose-200' if item.risk_band == 'High' else 'bg-amber-400/15 text-amber-200' if item.risk_band == 'Medium' else 'bg-emerald-400/15 text-emerald-200' }}">{{ item.risk_score }}%</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </article>
+    <article class="rounded-2xl border border-slate-800 bg-slate-900/75 p-5">
+        <div class="mb-5"><h2 class="text-lg font-black text-white">Prediction Risk Distribution</h2><p class="text-sm text-slate-500">Top open-ticket breach probabilities</p></div>
+        <canvas id="predictionChart" height="115"></canvas>
+    </article>
+</section>
+{% endblock %}
